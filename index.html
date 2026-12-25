@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RxLogix — Unified Drug Safety &amp; Pharmacovigilance Platform</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --orange: #e8531b;
+      --orange-dark: #c84110;
+      --orange-soft: #fff3ee;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px;
+      background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 200;
+    }
+    .skip-link:focus { left: 16px; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 74px; gap: 16px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 1.38rem; font-weight: 900; letter-spacing: -0.03em; color: var(--ink);
+    }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--orange); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.95rem;
+    }
+    .brand span { color: var(--orange); }
+
+    nav.primary { display: flex; align-items: center; gap: 6px; }
+    .nav-item { position: relative; }
+    .nav-trigger {
+      background: transparent; border: none; padding: 10px 14px; border-radius: 8px;
+      font-size: 0.94rem; font-weight: 600; color: var(--ink);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .nav-trigger:hover, .nav-trigger[aria-expanded="true"] { background: var(--surface); color: var(--orange); }
+
+    .dropdown {
+      display: none; position: absolute; top: 100%; left: 0; margin-top: 8px;
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.14); padding: 20px; z-index: 120;
+      min-width: 300px;
+    }
+    .dropdown.mega { min-width: 780px; left: -120px; display: none; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .nav-item.open > .dropdown { display: block; }
+    .nav-item.open > .dropdown.mega { display: grid; }
+    .dd-col-title {
+      font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--orange); margin-bottom: 10px;
+    }
+    .dd-link {
+      display: block; padding: 8px 10px; border-radius: 8px; margin-bottom: 4px;
+    }
+    .dd-link:hover { background: var(--orange-soft); }
+    .dd-link strong { display: block; font-size: 0.88rem; color: var(--ink); }
+    .dd-link small { display: block; font-size: 0.76rem; color: var(--muted); }
+
+    .nav-utils { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+      padding: 8px 12px; border-radius: 9px; font-size: 0.86rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .icon-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: 0.94rem;
+      border: 1px solid transparent; transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-primary:hover { background: var(--orange-dark); transform: translateY(-1px); }
+    .btn-secondary { background: #fff; color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover { border-color: var(--orange); color: var(--orange); }
+    .btn-sm { padding: 9px 15px; font-size: 0.87rem; }
+
+    .mobile-menu-btn { display: none; }
+    .mobile-drawer {
+      display: none; background: #fff; border-top: 1px solid var(--border);
+      padding: 20px 24px 32px; max-height: 82vh; overflow-y: auto;
+    }
+    .mobile-drawer.open { display: block; }
+
+    .view { display: none; padding: 48px 0 72px; }
+    .view.active { display: block; }
+    #view-home { padding-top: 0; }
+
+    .hero {
+      padding: 64px 0 44px;
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 44px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--orange-soft); color: var(--orange-dark);
+      font-size: 0.82rem; font-weight: 700; margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(2.35rem, 4.4vw, 3.65rem);
+      line-height: 1.07; letter-spacing: -0.03em; margin-bottom: 18px;
+    }
+    h1 em { font-style: normal; color: var(--orange); }
+    .lead { font-size: 1.08rem; color: var(--muted); max-width: 540px; margin-bottom: 28px; }
+    .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .hero-visual {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px; box-shadow: var(--shadow);
+    }
+    .film-thumb {
+      position: relative; border-radius: 14px; overflow: hidden;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #7c2d12 100%);
+      color: #fff; padding: 28px 24px; min-height: 235px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .play-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: #fff; color: var(--ink); font-weight: 800; font-size: 0.9rem;
+      padding: 10px 18px; border-radius: 999px; border: none; width: fit-content;
+    }
+    .play-pill:hover { background: var(--orange); color: #fff; }
+    .mini-arch {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;
+    }
+    .mini-tile {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.8rem; cursor: pointer;
+    }
+    .mini-tile:hover { border-color: var(--orange); }
+    .mini-tile strong { display: block; color: var(--ink); font-size: 0.85rem; }
+    .mini-tile span { color: var(--orange); font-weight: 700; font-size: 0.72rem; }
+
+    .equation-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; margin: 12px 0 64px;
+    }
+    .eq-btn {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px 16px; text-align: left; transition: all 0.15s;
+    }
+    .eq-btn:hover { border-color: var(--orange); box-shadow: var(--shadow); transform: translateY(-2px); }
+    .eq-num { font-size: 2.3rem; font-weight: 900; color: var(--orange); line-height: 1; }
+    .eq-label { font-weight: 700; font-size: 0.96rem; color: var(--ink); margin-top: 8px; }
+    .eq-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .sec { padding: 56px 0; border-top: 1px solid var(--border); }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; }
+    .sec-head h2 { font-size: 1.9rem; letter-spacing: -0.02em; }
+    .sec-head p { color: var(--muted); max-width: 560px; font-size: 0.98rem; margin-top: 6px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .card:hover { border-color: var(--orange); box-shadow: var(--shadow); }
+    .task-tag {
+      display: inline-block; font-size: 0.76rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--orange); background: var(--orange-soft);
+      padding: 4px 10px; border-radius: 99px; margin-bottom: 12px;
+    }
+    .card h3 { font-size: 1.25rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+    .link-arrow { font-weight: 700; color: var(--orange); font-size: 0.9rem; display: inline-flex; align-items: center; gap: 4px; }
+
+    .domain-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; text-align: left; transition: all 0.15s;
+    }
+    .domain-card:hover { background: #fff; border-color: var(--orange); box-shadow: var(--shadow); }
+    .domain-icon { font-size: 1.5rem; margin-bottom: 8px; display: block; }
+    .domain-card strong { display: block; font-size: 0.96rem; margin-bottom: 3px; }
+    .domain-card span { font-size: 0.78rem; color: var(--muted); }
+
+    .ai-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 26px;
+      overflow-x: auto;
+    }
+    .audit-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .audit-table th, .audit-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    .audit-table th { background: var(--surface-2); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .conf-badge { background: #dcfce7; color: #166534; font-weight: 700; padding: 3px 8px; border-radius: 99px; font-size: 0.78rem; }
+
+    .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+    .metric-val { font-size: 2.2rem; font-weight: 900; color: var(--orange); }
+    .logo-strip { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .trust-pill {
+      padding: 10px 16px; border-radius: 10px; background: var(--surface);
+      border: 1px solid var(--border); font-weight: 700; font-size: 0.86rem; color: var(--ink);
+    }
+
+    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .chip {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; color: var(--muted); font-size: 0.86rem; font-weight: 600;
+    }
+    .chip.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+    .form-field { margin-bottom: 16px; }
+    .form-field label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px; }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid #cbd5e1; font-size: 0.94rem; font-family: inherit;
+    }
+    .form-field input:focus, .form-field select:focus { outline: 2px solid var(--orange); border-color: var(--orange); }
+    .err-msg { color: #b91c1c; font-size: 0.82rem; margin-top: 4px; display: none; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      z-index: 200; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 18px; max-width: 720px; width: 100%;
+      padding: 28px; max-height: 88vh; overflow-y: auto; box-shadow: 0 24px 64px rgba(0,0,0,0.28);
+    }
+
+    footer {
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 48px 0 36px; margin-top: 48px; font-size: 0.9rem; color: var(--muted);
+    }
+    .footer-grid { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 28px; margin-bottom: 28px; }
+    .footer-grid h4 { color: var(--ink); margin-bottom: 10px; font-size: 0.92rem; }
+    .footer-grid a { display: block; margin-bottom: 7px; font-size: 0.88rem; }
+    .footer-grid a:hover { color: var(--orange); }
+
+    @media (max-width: 980px) {
+      nav.primary { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .hero, .grid-3, .grid-4, .grid-2, .equation-bar, .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header>
+    <div class="container nav-bar">
+      <a href="#home" class="brand" onclick="go('home'); return false;">
+        <span class="brand-mark">Rx</span> Rx<span>Logix</span>
+      </a>
+
+      <nav class="primary" aria-label="Primary Navigation">
+        <div class="nav-item" id="menu-platform">
+          <button class="nav-trigger" aria-expanded="false" onclick="toggleMenu('menu-platform')" data-i18n="nav_platform">Platform &#9662;</button>
+          <div class="dropdown mega" role="menu">
+            <div>
+              <div class="dd-col-title">PV Case Management (4)</div>
+              <a class="dd-link" href="#mod-pvcm" onclick="openModule('pvcm'); return false;"><strong>PV Case Management</strong><small>End-to-end ICSR intake &amp; processing</small></a>
+              <a class="dd-link" href="#mod-triage" onclick="openModule('triage'); return false;"><strong>PV Triage</strong><small>Automated intake &amp; prioritization</small></a>
+              <a class="dd-link" href="#mod-gateway" onclick="openModule('gateway'); return false;"><strong>PV Gateway</strong><small>Global E2B(R3) regulatory exchange</small></a>
+              <a class="dd-link" href="#mod-portal" onclick="openModule('portal'); return false;"><strong>PV Portal</strong><small>Partner &amp; medical inquiry intake</small></a>
+            </div>
+            <div>
+              <div class="dd-col-title">PV Reports (5)</div>
+              <a class="dd-link" href="#mod-reports" onclick="openModule('reports'); return false;"><strong>PV Reports</strong><small>Aggregate PBRER, DSUR &amp; ad-hoc</small></a>
+              <a class="dd-link" href="#mod-central" onclick="openModule('central'); return false;"><strong>PV Central</strong><small>Compliance &amp; submission calendar</small></a>
+              <a class="dd-link" href="#mod-quality" onclick="openModule('quality'); return false;"><strong>PV Quality</strong><small>Automated QC &amp; CAPA governance</small></a>
+              <a class="dd-link" href="#mod-publisher" onclick="openModule('publisher'); return false;"><strong>PV Publisher</strong><small>Submission-ready dossier assembly</small></a>
+              <a class="dd-link" href="#mod-agreements" onclick="openModule('agreements'); return false;"><strong>PV Agreements</strong><small>SDEA &amp; partner obligation tracking</small></a>
+            </div>
+            <div>
+              <div class="dd-col-title">PV Signal (4)</div>
+              <a class="dd-link" href="#mod-signal" onclick="openModule('signal'); return false;"><strong>PV Signal</strong><small>Automated signal detection &amp; review</small></a>
+              <a class="dd-link" href="#mod-risk" onclick="openModule('risk'); return false;"><strong>PV Risk Manager</strong><small>RMP, REMS &amp; mitigation tracking</small></a>
+              <a class="dd-link" href="#mod-analytics" onclick="openModule('analytics'); return false;"><strong>PV Analytics</strong><small>Cross-domain safety intelligence</small></a>
+              <a class="dd-link" href="#mod-clinical" onclick="openModule('clinical'); return false;"><strong>PV Clinical</strong><small>Clinical trial safety &amp; SAE alignment</small></a>
+            </div>
+            <div>
+              <div class="dd-col-title">Shared Data &amp; AI</div>
+              <a class="dd-link" href="#mod-datahub" onclick="openModule('datahub'); return false;"><strong>PV DataHub</strong><small>Unified shared safety data foundation</small></a>
+              <a class="dd-link" href="#platform" onclick="go('platform'); return false;"><strong>Platform Architecture &#8594;</strong><small>See how all 14 modules connect</small></a>
+              <a class="dd-link" href="#pvone" onclick="go('pvone'); return false;"><strong>PVOne.AI Layer &#8594;</strong><small>Governed AI across all 3 products</small></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-item" id="menu-solutions">
+          <button class="nav-trigger" aria-expanded="false" onclick="toggleMenu('menu-solutions')" data-i18n="nav_solutions">Solutions &#9662;</button>
+          <div class="dropdown">
+            <div class="dd-col-title">8 Safety Domains</div>
+            <a class="dd-link" href="#solutions" onclick="openDomain('human-health'); return false;"><strong>Human Health</strong><small>Biopharma global pharmacovigilance</small></a>
+            <a class="dd-link" href="#solutions" onclick="openDomain('animal-health'); return false;"><strong>Animal Health</strong><small>Veterinary adverse event compliance</small></a>
+            <a class="dd-link" href="#solutions" onclick="openDomain('medical-devices'); return false;"><strong>Medical Devices</strong><small>MDR &amp; FDA device vigilance</small></a>
+            <a class="dd-link" href="#solutions" onclick="openDomain('cosmetovigilance'); return false;"><strong>Cosmetovigilance</strong><small>Consumer &amp; MoCRA safety tracking</small></a>
+            <a class="dd-link" href="#solutions" onclick="go('solutions'); return false;"><strong>View All 8 Domains &#8594;</strong><small>Complaints, Med Affairs, Inquiries, Errors</small></a>
+          </div>
+        </div>
+
+        <button class="nav-trigger" onclick="go('pvone')" data-i18n="nav_ai">PVOne.AI</button>
+        <button class="nav-trigger" onclick="go('interact')" data-i18n="nav_interact">Interact</button>
+        <button class="nav-trigger" onclick="go('company')" data-i18n="nav_company">Company</button>
+      </nav>
+
+      <div class="nav-utils">
+        <button class="icon-btn" onclick="openSearch()" aria-label="Search site">&#128269; <span data-i18n="btn_search">Search</span></button>
+        <button class="icon-btn" id="langBtn" onclick="toggleLang()" aria-label="Switch language">日本語</button>
+        <button class="btn btn-primary btn-sm" onclick="openDemo('Unified Safety Platform')" data-i18n="btn_demo">Request a Demo</button>
+        <button class="icon-btn mobile-menu-btn" onclick="toggleMobile()" aria-label="Open menu">&#9776;</button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+        <button class="btn btn-secondary btn-sm" onclick="go('platform'); toggleMobile()">Platform (14)</button>
+        <button class="btn btn-secondary btn-sm" onclick="go('solutions'); toggleMobile()">Solutions (8)</button>
+        <button class="btn btn-secondary btn-sm" onclick="go('pvone'); toggleMobile()">PVOne.AI</button>
+        <button class="btn btn-secondary btn-sm" onclick="go('interact'); toggleMobile()">Interact</button>
+        <button class="btn btn-secondary btn-sm" onclick="go('company'); toggleMobile()">Company</button>
+      </div>
+      <div class="dd-col-title">All 14 Connected Modules</div>
+      <div id="mobileModuleList" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="view-home" class="view active">
+      <div class="container">
+        <div class="hero">
+          <div>
+            <div class="eyebrow" data-i18n="hero_eyebrow">Unified Pharmacovigilance &amp; Drug Safety Platform</div>
+            <h1 data-i18n="hero_h1">You discover medicines. <em>We power drug safety.</em></h1>
+            <p class="lead" data-i18n="hero_lead">
+              One connected platform uniting case processing, regulatory reporting, signal detection, and governed AI across every global safety domain.
+            </p>
+            <div class="hero-ctas">
+              <button class="btn btn-primary" onclick="go('platform')" data-i18n="hero_cta1">Explore the Platform</button>
+              <button class="btn btn-secondary" onclick="openFilm()" data-i18n="hero_cta2">&#9654; Watch Film (90s)</button>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="film-thumb">
+              <div>
+                <span style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:#fdba74; font-weight:800;">RxLogix Platform Film &#8226; Captions &amp; Transcript Included</span>
+                <h3 style="font-size:1.35rem; margin-top:6px;">From Adverse Event Intake to Global Regulatory Submission</h3>
+              </div>
+              <button class="play-pill" onclick="openFilm()">&#9654; Play Overview Film (On-Demand)</button>
+            </div>
+            <div class="mini-arch">
+              <div class="mini-tile" onclick="openModule('pvcm')"><span>MANAGE CASES</span><strong>PV Case Mgmt</strong></div>
+              <div class="mini-tile" onclick="openModule('reports')"><span>PREPARE REPORTS</span><strong>PV Reports</strong></div>
+              <div class="mini-tile" onclick="openModule('signal')"><span>DETECT SIGNALS</span><strong>PV Signal</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="equation-bar" aria-label="Platform Equation">
+          <button class="eq-btn" onclick="go('platform')">
+            <div class="eq-num">3</div>
+            <div class="eq-label" data-i18n="eq_3">Core Products</div>
+            <div class="eq-sub">Cases, Reports &amp; Signal &#8594;</div>
+          </button>
+          <button class="eq-btn" onclick="go('platform')">
+            <div class="eq-num">14</div>
+            <div class="eq-label" data-i18n="eq_14">Connected Modules</div>
+            <div class="eq-sub">Shared PV DataHub foundation &#8594;</div>
+          </button>
+          <button class="eq-btn" onclick="go('solutions')">
+            <div class="eq-num">8</div>
+            <div class="eq-label" data-i18n="eq_8">Safety Domains</div>
+            <div class="eq-sub">Human, Animal, Devices &amp; more &#8594;</div>
+          </button>
+          <button class="eq-btn" onclick="go('pvone')">
+            <div class="eq-num">1</div>
+            <div class="eq-label" data-i18n="eq_1">Intelligence Layer</div>
+            <div class="eq-sub">Governed PVOne.AI agents &#8594;</div>
+          </button>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <div>
+              <h2 data-i18n="prod_h2">Three Core Products. Zero Silos.</h2>
+              <p data-i18n="prod_p">Start with the task your safety team needs today and expand seamlessly on PV DataHub.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="go('platform')">See All 14 Modules &#8594;</button>
+          </div>
+          <div class="grid-3">
+            <div class="card">
+              <span class="task-tag">Manage cases</span>
+              <h3>PV Case Management</h3>
+              <p>Automate intake, triage, E2B(R3) gateway exchange, and case processing in one auditable workflow.</p>
+              <a href="#mod-pvcm" class="link-arrow" onclick="openModule('pvcm'); return false;">Explore PV Case Management &#8594;</a>
+            </div>
+            <div class="card">
+              <span class="task-tag">Prepare reports</span>
+              <h3>PV Reports</h3>
+              <p>Generate compliant PBRER, DSUR, and aggregate safety reports with automated quality checks and publishing.</p>
+              <a href="#mod-reports" class="link-arrow" onclick="openModule('reports'); return false;">Explore PV Reports &#8594;</a>
+            </div>
+            <div class="card">
+              <span class="task-tag">Detect signals</span>
+              <h3>PV Signal</h3>
+              <p>Identify emerging safety risks earlier with disproportionality analytics, RMP tracking, and clinical alignment.</p>
+              <a href="#mod-signal" class="link-arrow" onclick="openModule('signal'); return false;">Explore PV Signal &#8594;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <div>
+              <h2 data-i18n="dom_h2">Built for 8 Global Safety Domains</h2>
+              <p>Every domain connects directly to specialized RxLogix modules and regulatory workflows.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="go('solutions')">Explore Solutions &#8594;</button>
+          </div>
+          <div class="grid-4" id="homeDomainsGrid"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <div>
+              <h2>PVOne.AI: Governed Intelligence with Human Oversight</h2>
+              <p>Every AI suggestion shows confidence, model version, and full human reviewer control.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="go('pvone')">Explore PVOne.AI Governance &#8594;</button>
+          </div>
+          <div class="ai-box">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Synthetic Source Input</th>
+                  <th>PVOne.AI Suggested Field</th>
+                  <th>Confidence &amp; Model</th>
+                  <th>Human Reviewer Decision</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>&ldquo;62yo patient reported acute rash 48h after dose 2; hospitalized overnight.&rdquo;</td>
+                  <td><strong>MedDRA PT:</strong> Rash maculo-papular<br/><strong>Seriousness:</strong> Hospitalization</td>
+                  <td><span class="conf-badge">97.4%</span><br/><small style="color:var(--muted);">PVOne-Intake v4.2</small></td>
+                  <td><strong>Approved with edit:</strong> Reviewer confirmed seriousness &amp; linked suspect batch #SYN-402.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <div>
+              <h2>Proven Business Value &amp; Regulatory Trust</h2>
+              <p>Adopted by global pharmaceutical leaders and regulatory authorities worldwide.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="go('company')">Visit Trust Center &#8594;</button>
+          </div>
+          <div class="grid-3">
+            <div class="metric-card">
+              <div class="metric-val">60%</div>
+              <strong>Faster Aggregate Report Cycles</strong>
+              <p style="font-size:0.86rem; color:var(--muted); margin-top:4px;">Scope: Global biopharma PV Reports deployments (synthetic benchmark summary).</p>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">45%</div>
+              <strong>Lower Case Processing Effort</strong>
+              <p style="font-size:0.86rem; color:var(--muted); margin-top:4px;">Scope: PV Triage + PVOne.AI assisted intake with human-in-the-loop review.</p>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">100%</div>
+              <strong>Audit-Ready Compliance Trail</strong>
+              <p style="font-size:0.86rem; color:var(--muted); margin-top:4px;">Scope: 21 CFR Part 11, EMA GVP, PMDA &amp; ISO/IEC 27001 aligned controls.</p>
+            </div>
+          </div>
+          <div class="logo-strip">
+            <span class="trust-pill">FDA FAERS / E2B(R3) Ready</span>
+            <span class="trust-pill">EMA EudraVigilance Aligned</span>
+            <span class="trust-pill">PMDA Japan Compliant</span>
+            <span class="trust-pill">SOC 2 Type II &amp; ISO 27001</span>
+            <span class="trust-pill">21 CFR Part 11 Validated</span>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="grid-2">
+            <div class="card">
+              <span class="task-tag">Featured Success Story</span>
+              <h3>Top-20 Biopharma Consolidates 6 Legacy Safety Tools onto RxLogix</h3>
+              <p>Unified case intake, aggregate reporting, and signal review across 42 affiliates with zero submission delays.</p>
+              <a href="#interact" class="link-arrow" onclick="go('interact'); return false;">Read Case Study in Interact &#8594;</a>
+            </div>
+            <div class="card">
+              <span class="task-tag">What&rsquo;s New</span>
+              <h3>PVOne.AI Governance &amp; Interactive Webinars</h3>
+              <p>Watch our latest 2026 on-demand recording on auditable AI agents in pharmacovigilance.</p>
+              <a href="#interact" class="link-arrow" onclick="go('interact'); return false;">Play Recording &amp; View Events &#8594;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec" style="text-align:center; background:var(--orange-soft); border-radius:20px; padding:48px 24px; border:1px solid #fed7aa;">
+          <h2 style="font-size:2rem; margin-bottom:10px;">See the Unified Safety Platform in Action</h2>
+          <p style="color:var(--muted); max-width:520px; margin:0 auto 24px;">Book a tailored walkthrough focused on your safety products, domains, and regulatory regions.</p>
+          <button class="btn btn-primary" onclick="openDemo('Unified Safety Platform')">Request a Demo</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-platform" class="view">
+      <div class="container">
+        <div class="eyebrow">Platform Architecture &#8226; 3 Core Products &#8226; 14 Modules &#8226; 1 DataHub</div>
+        <h1>Unified Safety Platform</h1>
+        <p class="lead">All 14 modules run on a single shared PV DataHub with PVOne.AI intelligence spanning every workflow.</p>
+        <div id="platformModulesRoot"></div>
+      </div>
+    </section>
+
+    <section id="view-module" class="view">
+      <div class="container" id="moduleDetailRoot"></div>
+    </section>
+
+    <section id="view-solutions" class="view">
+      <div class="container">
+        <div class="eyebrow">Solutions &#8226; 8 Safety Domains</div>
+        <h1>Safety Solutions Across Every Domain</h1>
+        <p class="lead">Select a domain to see recommended RxLogix modules and compliance workflows.</p>
+        <div class="grid-4" id="solutionsGrid"></div>
+      </div>
+    </section>
+
+    <section id="view-pvone" class="view">
+      <div class="container">
+        <div class="eyebrow">PVOne.AI &#8226; Governed Pharmacovigilance Intelligence</div>
+        <h1>Transparent AI Built for Drug Safety</h1>
+        <p class="lead">Filter specialized PVOne.AI agents and inspect our human-in-the-loop audit governance model.</p>
+
+        <div class="chip-row" id="agentFilters">
+          <button class="chip active" onclick="filterAgents('all', this)">All Agents (6)</button>
+          <button class="chip" onclick="filterAgents('Case', this)">PV Case Management</button>
+          <button class="chip" onclick="filterAgents('Reports', this)">PV Reports</button>
+          <button class="chip" onclick="filterAgents('Signal', this)">PV Signal</button>
+        </div>
+        <div class="grid-3" id="agentGrid" style="margin-bottom:36px;"></div>
+
+        <h2 style="margin-bottom:12px;">AI Governance &amp; Decision Audit Trail</h2>
+        <p style="color:var(--muted); margin-bottom:16px;">Every synthetic AI suggestion records confidence, model version, human reviewer edit, and final outcome.</p>
+        <div class="ai-box" style="padding:0;">
+          <table class="audit-table">
+            <thead>
+              <tr><th>Case Ref</th><th>AI Agent &amp; Model</th><th>Suggested Output</th><th>Confidence</th><th>Human Edit &amp; Final Outcome</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>SYN-2026-01</td><td>Intake Triage Agent (v4.2)</td><td>Seriousness: Hospitalization</td><td><span class="conf-badge">97.4%</span></td><td>Confirmed by MD Reviewer &#8594; Escalated 7-day expedited</td></tr>
+              <tr><td>SYN-2026-02</td><td>Narrative Draft Agent (v3.8)</td><td>Structured CIOMS Summary</td><td><span class="conf-badge">94.1%</span></td><td>Edited onset date precision &#8594; Approved &amp; locked</td></tr>
+              <tr><td>SYN-2026-03</td><td>Signal Triage Agent (v2.9)</td><td>PRR Alert: Hepatic Enzyme</td><td><span class="conf-badge">91.8%</span></td><td>Validated against baseline &#8594; Opened Signal Assessment</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-interact" class="view">
+      <div class="container">
+        <div class="eyebrow">Interact &#8226; Case Studies, Webinars, Podcasts &amp; Insights</div>
+        <h1>Interact Resource Hub</h1>
+        <p class="lead">Play on-demand recordings with captions, explore customer outcomes, and filter by format.</p>
+        <div class="chip-row" id="interactFilters">
+          <button class="chip active" onclick="filterInteract('all', this)">All Formats</button>
+          <button class="chip" onclick="filterInteract('Webinar', this)">Webinars (Playable)</button>
+          <button class="chip" onclick="filterInteract('Case Study', this)">Case Studies</button>
+          <button class="chip" onclick="filterInteract('Podcast', this)">Podcasts</button>
+          <button class="chip" onclick="filterInteract('News', this)">News &amp; Events</button>
+        </div>
+        <div class="grid-3" id="interactGrid"></div>
+      </div>
+    </section>
+
+    <section id="view-company" class="view">
+      <div class="container">
+        <div class="eyebrow">Company &#8226; Global Trust Center &amp; Governance</div>
+        <h1>About RxLogix</h1>
+        <p class="lead">Headquartered in the US with offices across Europe, Japan, and India, powering drug safety worldwide.</p>
+        <div class="grid-3" style="margin-bottom:32px;">
+          <div class="card"><h3>Trust Center</h3><p>ISO 27001, SOC 2 Type II, GDPR, HIPAA, and 21 CFR Part 11 validation documentation.</p><button class="btn btn-secondary btn-sm" onclick="openDemo('Trust & Security Package')">Request Trust Pack</button></div>
+          <div class="card"><h3>Global Locations</h3><p>Princeton (HQ) &#8226; London &#8226; Munich &#8226; Tokyo &#8226; Bengaluru &#8212; 24/7 regulatory support.</p><button class="btn btn-secondary btn-sm" onclick="openDemo('Global Offices Inquiry')">Contact Local Team</button></div>
+          <div class="card" style="border-color:#fca5a5; background:#fef2f2;"><h3>Safety Reporting</h3><p>Need to report an adverse event? Safety reports are routed separately from marketing forms.</p><button class="btn btn-primary btn-sm" onclick="alert('Routed to dedicated Pharmacovigilance Safety Reporting desk (non-marketing channel).')">Go to Safety Reporting</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-demo" class="view">
+      <div class="container" style="max-width:700px;">
+        <div class="eyebrow">Personalized Platform Walkthrough</div>
+        <h1>Request a Demo</h1>
+        <p class="lead">Tell us your focus area and we will prepare a live walkthrough tailored to your safety team.</p>
+        <form id="demoForm" class="card" novalidate>
+          <div class="form-field">
+            <label for="dName">Full Name *</label>
+            <input id="dName" type="text" required placeholder="Dr. Elena Rostova" />
+            <div class="err-msg" id="errName">Please enter your full name.</div>
+          </div>
+          <div class="form-field">
+            <label for="dEmail">Work Email *</label>
+            <input id="dEmail" type="email" required placeholder="elena.rostova@biopharma.com" />
+            <div class="err-msg" id="errEmail">Please enter a valid work email address.</div>
+          </div>
+          <div class="form-field">
+            <label for="dOrg">Organization *</label>
+            <input id="dOrg" type="text" required placeholder="NovaBio Therapeutics" />
+            <div class="err-msg" id="errOrg">Please enter your organization name.</div>
+          </div>
+          <div class="grid-2">
+            <div class="form-field">
+              <label for="dCountry">Country *</label>
+              <select id="dCountry">
+                <option>United States</option><option>Germany</option><option>United Kingdom</option><option>Japan</option><option>Switzerland</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="dProduct">Product Interest (Auto-populated)</label>
+              <input id="dProduct" type="text" value="Unified Safety Platform" />
+            </div>
+          </div>
+          <div style="margin:12px 0 18px; font-size:0.86rem; color:var(--muted);">
+            <label style="display:flex; gap:8px; align-items:flex-start; font-weight:400;">
+              <input type="checkbox" style="width:auto; margin-top:4px;" />
+              <span>Optional: Receive quarterly RxLogix product innovation &amp; webinar updates. (Not required to submit.)</span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="demoSubmitBtn">Submit Demo Request</button>
+          <p style="font-size:0.78rem; color:var(--muted); margin-top:12px;">
+            Protected under RxLogix Privacy Policy. Do not submit patient adverse event reports here &#8212; use <a href="#company" style="color:var(--orange); text-decoration:underline;" onclick="go('company'); return false;">Safety Reporting</a>.
+          </p>
+        </form>
+        <div id="demoConfirm" class="card" style="display:none; border-color:#16a34a; background:#f0fdf4;">
+          <span class="task-tag" style="background:#dcfce7; color:#166534;">Confirmation Receipt</span>
+          <h3>Demo Request Confirmed</h3>
+          <p id="confirmSummary"></p>
+          <button class="btn btn-secondary btn-sm" onclick="go('home')">Return to Homepage</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="filmModal" role="dialog" aria-modal="true" aria-label="Platform Film">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 id="filmTitle">RxLogix Unified Safety Platform &#8212; 90s Film</h3>
+        <button class="icon-btn" onclick="closeModal('filmModal')">&#10005; Close</button>
+      </div>
+      <div style="background:#0f172a; color:#fff; border-radius:12px; padding:32px 24px; text-align:center; margin-bottom:16px;">
+        <div style="font-size:2.4rem; margin-bottom:8px;">&#127916;</div>
+        <strong id="filmCaption" style="display:block; font-size:1.05rem; color:#fdba74;">[CC] &ldquo;You discover medicines. RxLogix powers unified drug safety from intake to global signal detection.&rdquo;</strong>
+        <div style="margin-top:16px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="advanceCaption()">&#9654; Play / Next Scene</button>
+          <button class="btn btn-secondary btn-sm" onclick="closeModal('filmModal'); openDemo('Platform Film Inquiry')">Request Live Demo</button>
+        </div>
+      </div>
+      <details>
+        <summary style="font-weight:700; cursor:pointer; font-size:0.9rem;">Read Full Accessible Transcript</summary>
+        <p style="font-size:0.86rem; color:var(--muted); margin-top:8px;">
+          [00:00] Scene 1: Global safety teams face fragmented tools across case intake, reporting, and signal detection.
+          [00:30] Scene 2: RxLogix unifies 3 Core Products and 14 Modules on one PV DataHub foundation.
+          [01:00] Scene 3: PVOne.AI accelerates intake and reporting while preserving 100% human-in-the-loop audit governance.
+        </p>
+      </details>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Site Search">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3>Search RxLogix (Supports abbreviations: PVR, PVCM, PVS, AI)</h3>
+        <button class="icon-btn" onclick="closeModal('searchModal')">&#10005; Close</button>
+      </div>
+      <input id="searchInput" type="text" placeholder="Try typing: PVR, PVCM, Triage, Medical Devices, Governance..." style="width:100%; padding:12px 14px; border-radius:10px; border:1px solid #cbd5e1; font-size:0.95rem; margin-bottom:14px;" oninput="runSearch()" />
+      <div id="searchResults"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom:8px;"><span class="brand-mark">Rx</span> Rx<span>Logix</span></div>
+          <p style="font-size:0.85rem;">Unified Drug Safety &amp; Pharmacovigilance Platform. 3 Core Products &#8226; 14 Modules &#8226; 8 Domains &#8226; 1 Intelligence Layer.</p>
+        </div>
+        <div>
+          <h4>Platform</h4>
+          <a href="#platform" onclick="go('platform'); return false;">All 14 Modules</a>
+          <a href="#solutions" onclick="go('solutions'); return false;">8 Safety Domains</a>
+          <a href="#pvone" onclick="go('pvone'); return false;">PVOne.AI Governance</a>
+        </div>
+        <div>
+          <h4>Resources</h4>
+          <a href="#interact" onclick="go('interact'); return false;">Case Studies &amp; Webinars</a>
+          <a href="#demo" onclick="openDemo('General Inquiry'); return false;">Request a Demo</a>
+          <a href="#search" onclick="openSearch(); return false;">Site Search</a>
+        </div>
+        <div>
+          <h4>Trust &amp; Legal</h4>
+          <a href="#company" onclick="go('company'); return false;">Trust Center &amp; Careers</a>
+          <a href="#company" onclick="go('company'); return false;">Privacy &amp; Cookie Choices</a>
+          <a href="#company" onclick="go('company'); return false;" style="color:var(--orange); font-weight:700;">Safety Reporting</a>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border); padding-top:18px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:0.82rem;">
+        <span>&copy; 2026 RxLogix Corporation. Interactive Website Prototype.</span>
+        <span>WCAG 2.2 AA &#8226; EN / 日本語 Ready</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const MODULES = {
+      pvcm: { group: 'PV Case Management', name: 'PV Case Management', abbr: 'PVCM', tag: 'Manage cases', problem: 'Manual ICSR intake and fragmented case workflows delay expedited submissions.', caps: ['Automated intake & MedDRA coding', 'Configurable global workflow routing', 'Full 21 CFR Part 11 audit trail'], ai: 'PVOne.AI extracts adverse event fields and drafts narratives with human review.', value: '45% reduction in average case processing cycle time.' },
+      triage: { group: 'PV Case Management', name: 'PV Triage', abbr: 'PVT', tag: 'Manage cases', problem: 'High-volume multi-channel safety reports overwhelm manual intake queues.', caps: ['Duplicate detection & validity scoring', 'Seriousness auto-prioritization', 'Direct handoff to PV Case Management'], ai: 'PVOne.AI classifies source emails, PDFs, and literature abstracts instantly.', value: 'Cuts initial intake triage time from hours to minutes.' },
+      gateway: { group: 'PV Case Management', name: 'PV Gateway', abbr: 'PVG', tag: 'Manage cases', problem: 'Regional E2B(R3) schema variations cause failed regulatory acknowledgments.', caps: ['FDA, EMA, PMDA & MHRA E2B(R3) exchange', 'Automated ACK tracking & retries', 'Partner SDEA distribution'], ai: 'Automated pre-transmission schema anomaly checks.', value: '99.9% first-pass regulatory gateway acceptance.' },
+      portal: { group: 'PV Case Management', name: 'PV Portal', abbr: 'PVP', tag: 'Manage cases', problem: 'External partners and HCPs lack a structured, secure intake channel.', caps: ['Role-based partner & HCP submission forms', 'Real-time status tracking', 'Medical inquiry routing'], ai: 'Guided intake validation reduces incomplete reports.', value: 'Eliminates unstructured email attachments and follow-up loops.' },
+      reports: { group: 'PV Reports', name: 'PV Reports', abbr: 'PVR', tag: 'Prepare reports', problem: 'Periodic aggregate reports (PBRER, DSUR, PADER) require weeks of manual reconciliation.', caps: ['One-click PBRER, DSUR, PADER & ad-hoc', 'Cross-database drill-down', 'Scheduled batch execution'], ai: 'PVOne.AI drafts executive safety summaries linked to live line listings.', value: '60% faster periodic regulatory reporting cycles.' },
+      central: { group: 'PV Reports', name: 'PV Central', abbr: 'PVC', tag: 'Prepare reports', problem: 'Global affiliates struggle to track hundreds of overlapping submission deadlines.', caps: ['Global compliance calendar & alerts', 'KPI dashboards by region/product', 'Submission readiness tracking'], ai: 'Predictive bottleneck alerts before due dates.', value: 'Zero missed regulatory submission deadlines.' },
+      quality: { group: 'PV Reports', name: 'PV Quality', abbr: 'PVQ', tag: 'Prepare reports', problem: 'Sampling-based manual QC misses systemic coding errors before inspections.', caps: ['Automated 100% rule-based QC checks', 'Root-cause & CAPA workflow tracking', 'Inspection-ready quality scorecards'], ai: 'Detects recurring data-entry drift across global sites.', value: 'Raises inspection readiness while lowering manual QC hours.' },
+      publisher: { group: 'PV Reports', name: 'PV Publisher', abbr: 'PVPUB', tag: 'Prepare reports', problem: 'Assembling compliant multi-section eCTD and aggregate dossiers is error-prone.', caps: ['Automated PDF/eCTD dossier assembly', 'Hyperlinked bookmarks & TOC generation', 'Template governance'], ai: 'Automated formatting & cross-reference verification.', value: 'Cuts final publishing turnaround by 70%.' },
+      agreements: { group: 'PV Reports', name: 'PV Agreements', abbr: 'PVA', tag: 'Prepare reports', problem: 'Safety Data Exchange Agreements (SDEAs) tracked in spreadsheets create audit risk.', caps: ['Centralized SDEA obligation repository', 'Automated reconciliation tracking', 'Partner compliance scoring'], ai: 'Extracts key exchange timelines from partner contract PDFs.', value: '100% visibility into partner safety obligations.' },
+      signal: { group: 'PV Signal', name: 'PV Signal', abbr: 'PVS', tag: 'Detect signals', problem: 'Siloed safety databases delay identification of emerging drug risks.', caps: ['Automated PRR, ROR & EBGM disproportionality', 'Structured signal review workflows', 'Integrated literature & FAERS screening'], ai: 'PVOne.AI clusters emerging signals and surfaces supporting case evidence.', value: 'Detects actionable safety signals weeks earlier.' },
+      risk: { group: 'PV Signal', name: 'PV Risk Manager', abbr: 'PVRM', tag: 'Detect signals', problem: 'RMP and REMS commitments are hard to track across country-specific launches.', caps: ['RMP & REMS commitment lifecycle', 'Effectiveness metric dashboards', 'Regulatory commitment audit trail'], ai: 'Monitors commitment milestones and flags overdue actions.', value: 'Maintains continuous global risk-minimization compliance.' },
+      analytics: { group: 'PV Signal', name: 'PV Analytics', abbr: 'PVAN', tag: 'Detect signals', problem: 'Leadership lacks real-time operational and clinical safety insights.', caps: ['Interactive executive & operational BI', 'Cross-domain trend visualization', 'Self-service drill-through'], ai: 'Natural-language query assistant for safety leaders.', value: 'Turns raw safety data into immediate strategic decisions.' },
+      clinical: { group: 'PV Signal', name: 'PV Clinical', abbr: 'PVCL', tag: 'Detect signals', problem: 'Reconciling clinical trial SAEs with post-marketing safety data creates manual overhead.', caps: ['Automated EDC-to-Safety SAE reconciliation', 'SUSAR expedited reporting', 'Blind-preserving investigator workflows'], ai: 'Flags discrepancy mismatches between clinical and safety records.', value: 'Eliminates manual clinical-safety reconciliation backlogs.' },
+      datahub: { group: 'Shared Data Foundation', name: 'PV DataHub', abbr: 'PVDH', tag: 'Shared Foundation', problem: 'Disconnected point solutions duplicate patient records and break cross-module lineage.', caps: ['Unified single source of truth across 14 modules', 'Real-time API & cloud synchronization', 'End-to-end data lineage & governance'], ai: 'Feeds clean, harmonized safety records directly into PVOne.AI.', value: 'Eliminates brittle custom integrations and data silos.' }
+    };
+
+    const DOMAINS = [
+      { id: 'human-health', icon: '&#129516;', name: 'Human Health', mod: 'pvcm', desc: 'Global biopharma ICSR, reporting & signal compliance.' },
+      { id: 'animal-health', icon: '&#128062;', name: 'Animal Health', mod: 'pvcm', desc: 'Veterinary pharmacovigilance & EMA/FDA reporting.' },
+      { id: 'medical-devices', icon: '&#129658;', name: 'Medical Devices', mod: 'triage', desc: 'EU MDR, FDA eMDR & device vigilance workflows.' },
+      { id: 'cosmetovigilance', icon: '&#10024;', name: 'Cosmetovigilance', mod: 'signal', desc: 'MoCRA & EU consumer cosmetic safety monitoring.' },
+      { id: 'product-safety', icon: '&#128230;', name: 'Product Safety & Complaints', mod: 'quality', desc: 'Unified product quality complaints & CAPA.' },
+      { id: 'medical-affairs', icon: '&#128202;', name: 'Medical Affairs', mod: 'analytics', desc: 'Evidence-backed safety intelligence & insights.' },
+      { id: 'medical-inquiries', icon: '&#128172;', name: 'Medical Inquiries', mod: 'portal', desc: 'Structured HCP & patient inquiry response portal.' },
+      { id: 'medication-errors', icon: '&#128737;&#65039;', name: 'Medication Errors', mod: 'reports', desc: 'Root-cause classification & preventive reporting.' }
+    ];
+
+    const AGENTS = [
+      { cat: 'Case', name: 'Intake Extraction Agent', desc: 'Parses PDFs, emails, and E2B XML into structured case fields with confidence scoring.' },
+      { cat: 'Case', name: 'Narrative Drafting Agent', desc: 'Generates compliant medical narratives aligned with reviewer templates.' },
+      { cat: 'Reports', name: 'Aggregate Summary Agent', desc: 'Drafts PBRER/DSUR commentary linked directly to verified data tables.' },
+      { cat: 'Reports', name: 'QC Anomaly Agent', desc: 'Flags coding inconsistencies and missing fields prior to regulatory submission.' },
+      { cat: 'Signal', name: 'Signal Triage Agent', desc: 'Prioritizes statistical alerts with literature context and duplicate checks.' },
+      { cat: 'Signal', name: 'Risk Commitment Agent', desc: 'Tracks global RMP/REMS milestones and highlights upcoming obligations.' }
+    ];
+
+    const INTERACT_ITEMS = [
+      { type: 'Webinar', title: 'Auditable AI Agents in Global Pharmacovigilance (2026 Recording)', desc: '45-min on-demand webinar with full captions and human-in-the-loop demo.', playable: true },
+      { type: 'Case Study', title: 'Top-20 Biopharma Cuts PBRER Cycle Time by 60%', desc: 'How unified PV Reports & PV DataHub replaced 6 legacy systems.', playable: false },
+      { type: 'Podcast', title: 'Drug Safety Leaders: Preparing for Global E2B(R3) Harmonization', desc: '28-min audio episode with full accessible transcript.', playable: true },
+      { type: 'News', title: 'RxLogix Expands PVOne.AI Governance Controls for PMDA & EMA', desc: 'New model version tracking and reviewer sign-off dashboards.', playable: false },
+      { type: 'Webinar', title: 'Connecting Clinical Trial SAEs with Post-Marketing Signal Detection', desc: 'Live architectural walkthrough of PV Clinical + PV Signal.', playable: true },
+      { type: 'Case Study', title: 'Medical Device Leader Automates 100% of MDR Intake Triage', desc: 'Zero missed reporting deadlines across 28 European markets.', playable: false }
+    ];
+
+    function closeAllDropdowns() {
+      document.querySelectorAll('.nav-item.open').forEach(el => {
+        el.classList.remove('open');
+        el.querySelector('.nav-trigger')?.setAttribute('aria-expanded', 'false');
+      });
+    }
+    function toggleMenu(id) {
+      const el = document.getElementById(id);
+      const wasOpen = el.classList.contains('open');
+      closeAllDropdowns();
+      if (!wasOpen) {
+        el.classList.add('open');
+        el.querySelector('.nav-trigger')?.setAttribute('aria-expanded', 'true');
+      }
+    }
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.nav-item')) closeAllDropdowns();
+    });
+    function toggleMobile() { document.getElementById('mobileDrawer').classList.toggle('open'); }
+
+    function go(viewId) {
+      closeAllDropdowns();
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModule(key) {
+      const m = MODULES[key];
+      const root = document.getElementById('moduleDetailRoot');
+      root.innerHTML = `
+        <button class="btn btn-secondary btn-sm" style="margin-bottom:20px;" onclick="go('platform')">&#8592; Back to All 14 Modules</button>
+        <div class="eyebrow">${m.group} &#8226; Abbreviation: ${m.abbr}</div>
+        <h1>${m.name}</h1>
+        <p class="lead">${m.problem}</p>
+        <div class="grid-2" style="margin-bottom:24px;">
+          <div class="card">
+            <span class="task-tag">Core Capabilities</span>
+            <ul style="padding-left:18px; color:var(--ink); font-size:0.95rem;">
+              ${m.caps.map(c => `<li style="margin-bottom:8px;">${c}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="card" style="background:var(--surface);">
+            <span class="task-tag">PVOne.AI + Business Value</span>
+            <p><strong>AI Use:</strong> ${m.ai}</p>
+            <p><strong>Measured Value:</strong> ${m.value}</p>
+            <button class="btn btn-primary btn-sm" onclick="openDemo('${m.name}')">Request ${m.name} Demo</button>
+          </div>
+        </div>
+      `;
+      go('module');
+    }
+
+    function openDomain(id) {
+      const d = DOMAINS.find(x => x.id === id);
+      if (d) openModule(d.mod);
+    }
+
+    function openDemo(contextName) {
+      document.getElementById('dProduct').value = contextName || 'Unified Safety Platform';
+      document.getElementById('demoForm').style.display = 'block';
+      document.getElementById('demoConfirm').style.display = 'none';
+      go('demo');
+    }
+
+    const captions = [
+      '[CC] "You discover medicines. RxLogix powers unified drug safety from intake to global signal detection."',
+      '[CC] "3 Core Products and 14 Connected Modules share one PV DataHub — eliminating manual reconciliation."',
+      '[CC] "PVOne.AI accelerates intake and reporting while keeping every decision human-reviewed and audit-ready."'
+    ];
+    let capIdx = 0;
+    function openFilm(title) {
+      document.getElementById('filmTitle').textContent = title || 'RxLogix Unified Safety Platform — 90s Film';
+      capIdx = 0;
+      document.getElementById('filmCaption').textContent = captions[0];
+      document.getElementById('filmModal').classList.add('open');
+    }
+    function advanceCaption() {
+      capIdx = (capIdx + 1) % captions.length;
+      document.getElementById('filmCaption').textContent = captions[capIdx];
+    }
+    function openSearch() {
+      document.getElementById('searchModal').classList.add('open');
+      setTimeout(() => document.getElementById('searchInput').focus(), 50);
+      runSearch();
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function runSearch() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const box = document.getElementById('searchResults');
+      const hits = [];
+      Object.entries(MODULES).forEach(([k, m]) => {
+        if (!q || m.name.toLowerCase().includes(q) || m.abbr.toLowerCase().includes(q) || m.group.toLowerCase().includes(q)) {
+          hits.push({ title: `${m.name} (${m.abbr})`, sub: m.group, action: () => { closeModal('searchModal'); openModule(k); } });
+        }
+      });
+      DOMAINS.forEach(d => {
+        if (q && (d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q))) {
+          hits.push({ title: `Domain: ${d.name}`, sub: d.desc, action: () => { closeModal('searchModal'); openDomain(d.id); } });
+        }
+      });
+      if (q === 'ai' || q === 'pvone' || q === 'governance') {
+        hits.unshift({ title: 'PVOne.AI Governance & Agents', sub: 'Intelligence Layer', action: () => { closeModal('searchModal'); go('pvone'); } });
+      }
+      if (!hits.length) {
+        box.innerHTML = `<p style="color:var(--muted);">No direct match for "${q}". Did you mean <strong>PVR (PV Reports)</strong>, <strong>PVCM (PV Case Management)</strong>, or <strong>PVOne.AI</strong>?</p>`;
+        return;
+      }
+      box.innerHTML = '';
+      hits.slice(0, 8).forEach(h => {
+        const b = document.createElement('button');
+        b.className = 'dd-link';
+        b.style.cssText = 'width:100%; text-align:left; border:1px solid var(--border); background:#fff; margin-bottom:8px;';
+        b.innerHTML = `<strong>${h.title}</strong><small>${h.sub}</small>`;
+        b.onclick = h.action;
+        box.appendChild(b);
+      });
+    }
+
+    const submittedEmails = new Set();
+    document.getElementById('demoForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('dName').value.trim();
+      const email = document.getElementById('dEmail').value.trim();
+      const org = document.getElementById('dOrg').value.trim();
+      const prod = document.getElementById('dProduct').value.trim();
+      let ok = true;
+      document.getElementById('errName').style.display = name ? 'none' : 'block';
+      document.getElementById('errEmail').style.display = email.includes('@') ? 'none' : 'block';
+      document.getElementById('errOrg').style.display = org ? 'none' : 'block';
+      if (!name || !email.includes('@') || !org) ok = false;
+      if (!ok) return;
+      if (submittedEmails.has(email.toLowerCase())) {
+        alert('A demo request for this email was already recorded in this session (duplicate submission prevented).');
+        return;
+      }
+      submittedEmails.add(email.toLowerCase());
+      document.getElementById('demoForm').style.display = 'none';
+      document.getElementById('demoConfirm').style.display = 'block';
+      document.getElementById('confirmSummary').textContent = `Thank you, ${name} (${org}). Your tailored walkthrough for "${prod}" is registered for ${email}.`;
+    });
+
+    function initGrids() {
+      const dHtml = DOMAINS.map(d => `
+        <button class="domain-card" onclick="openDomain('${d.id}')">
+          <span class="domain-icon">${d.icon}</span>
+          <strong>${d.name}</strong>
+          <span>${d.desc}</span>
+        </button>
+      `).join('');
+      document.getElementById('homeDomainsGrid').innerHTML = dHtml;
+      document.getElementById('solutionsGrid').innerHTML = dHtml;
+
+      const groups = ['PV Case Management', 'PV Reports', 'PV Signal', 'Shared Data Foundation'];
+      document.getElementById('platformModulesRoot').innerHTML = groups.map(g => {
+        const items = Object.entries(MODULES).filter(([, m]) => m.group === g);
+        return `
+          <div style="margin-bottom:32px;">
+            <h2 style="font-size:1.35rem; margin-bottom:14px; color:var(--orange);">${g} (${items.length})</h2>
+            <div class="grid-4">
+              ${items.map(([k, m]) => `
+                <button class="domain-card" onclick="openModule('${k}')">
+                  <strong>${m.name}</strong>
+                  <span>${m.value}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('mobileModuleList').innerHTML = Object.entries(MODULES).map(([k, m]) =>
+        `<button class="btn btn-secondary btn-sm" style="justify-content:flex-start;" onclick="openModule('${k}'); toggleMobile()">${m.name}</button>`
+      ).join('');
+
+      filterAgents('all', document.querySelector('#agentFilters .chip'));
+      filterInteract('all', document.querySelector('#interactFilters .chip'));
+    }
+
+    function filterAgents(cat, btn) {
+      document.querySelectorAll('#agentFilters .chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const list = cat === 'all' ? AGENTS : AGENTS.filter(a => a.cat === cat);
+      document.getElementById('agentGrid').innerHTML = list.map(a => `
+        <div class="card"><span class="task-tag">PV ${a.cat}</span><h3>${a.name}</h3><p>${a.desc}</p></div>
+      `).join('');
+    }
+
+    function filterInteract(type, btn) {
+      document.querySelectorAll('#interactFilters .chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const list = type === 'all' ? INTERACT_ITEMS : INTERACT_ITEMS.filter(i => i.type === type);
+      document.getElementById('interactGrid').innerHTML = list.map(i => `
+        <div class="card">
+          <span class="task-tag">${i.type}</span>
+          <h3>${i.title}</h3>
+          <p>${i.desc}</p>
+          ${i.playable ? `<button class="btn btn-primary btn-sm" onclick="openFilm('${i.title}')">&#9654; Play Recording</button>` : `<button class="btn btn-secondary btn-sm" onclick="openDemo('${i.title}')">Request Full Brief</button>`}
+        </div>
+      `).join('');
+    }
+
+    const JA = {
+      nav_platform: 'プラットフォーム ▾', nav_solutions: 'ソリューション ▾', nav_ai: 'PVOne.AI', nav_interact: 'インタラクト', nav_company: '企業情報',
+      btn_search: '検索', btn_demo: 'デモを依頼',
+      hero_eyebrow: '統合医薬品安全性・ファーマコビジランスプラットフォーム',
+      hero_h1: '新薬の創出は皆様が。<em>安全性は私たちが支えます。</em>',
+      hero_lead: '症例管理、規制報告、シグナル検出、統制されたAIを単一のPV DataHubで統合します。',
+      hero_cta1: 'プラットフォームを見る', hero_cta2: '&#9654; 紹介動画を見る (90秒)',
+      eq_3: 'コア製品', eq_14: '連携モジュール', eq_8: '安全性ドメイン', eq_1: 'AIインテリジェンス層',
+      prod_h2: '3つのコア製品。サイロゼロ。', prod_p: '必要な業務から開始し、PV DataHub上でシームレスに拡張できます。',
+      dom_h2: '8つのグローバル安全性ドメインに対応'
+    };
+    const EN = {};
+    document.querySelectorAll('[data-i18n]').forEach(el => EN[el.dataset.i18n] = el.innerHTML);
+    let lang = 'en';
+    function toggleLang() {
+      lang = lang === 'en' ? 'ja' : 'en';
+      document.getElementById('langBtn').textContent = lang === 'en' ? '日本語' : 'English';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.innerHTML = lang === 'ja' ? JA[el.dataset.i18n] : EN[el.dataset.i18n];
+      });
+    }
+
+    initGrids();
+  </script>
+</body>
+</html>
